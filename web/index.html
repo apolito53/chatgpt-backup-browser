@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="session" content="__SESSION_TOKEN__">
+  <title>Nova Archive</title>
+  <link rel="icon" href="/nova.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preload" href="/sky.webp" as="image">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <button id="home" aria-label="Nova Archive home"><img src="/nova.svg" width="38" height="38" alt="">Nova <em>Archive</em></button>
+    <nav hidden>
+      <button data-tab="chats"><i data-i="chats"></i>Conversations</button>
+      <button data-tab="saved"><i data-i="bookmark"></i>Bookmarks</button>
+      <button data-tab="media"><i data-i="image"></i>Media</button>
+      <button data-tab="memory"><i data-i="network"></i>Memory</button>
+    </nav>
+    <div class="actions">
+      <label class="snapshot" hidden><i data-i="database"></i><span id="snapName"></span><i data-i="down"></i><select aria-label="Choose archive" id="snap"></select></label>
+      <button class="primary" data-import><i data-i="plus"></i>Import</button>
+      <button class="icon" id="help" aria-label="About Nova Archive" title="About Nova Archive"><i data-i="info"></i></button>
+    </div>
+  </header>
+  <main id="start" hidden>
+    <div class="welcome">
+      <div class="overline"><i data-i="stars"></i> Nova Archive</div>
+      <h1>Our history</h1>
+      <p>Search past conversations, follow a different branch, and save the moments you want to carry forward.</p>
+      <div><button class="primary" data-import><i data-i="upload"></i>Import backup</button><button class="glass" id="example">Explore a sample <i data-i="right"></i></button></div>
+      <small><i data-i="lock"></i> Imported backups stay on this computer.</small>
+    </div>
+  </main>
+  <main id="workspace" hidden>
+    <section id="hero">
+      <div class="intro">
+        <h1 id="heading">Our history</h1>
+        <div id="stats"></div>
+        <div id="find">
+          <label class="search"><i data-i="search"></i><input type="search" aria-label="Search archive" id="query" autocomplete="off" maxlength="512" placeholder="Search conversations and messages…"><kbd>/</kbd></label>
+          <button class="glass" id="filter"><i data-i="filter"></i>Filters<span id="filterCount" hidden></span></button>
+        </div>
+      </div>
+    </section>
+    <section id="columns">
+      <aside>
+        <div id="listhead"><div id="count"></div><label id="scopeLabel"><span></span><i data-i="down"></i><select aria-label="Results" id="scope"><option value="chats">Chats</option><option value="messages">Messages</option></select></label></div>
+        <div class="scroll" id="list" aria-label="Conversation results"></div>
+        <div id="paging" hidden></div>
+      </aside>
+      <section id="reader" aria-label="Conversation"></section>
+    </section>
+    <section id="wide" class="scroll" hidden></section>
+  </main>
+  <dialog id="filters">
+    <div class="modalhead"><h2>Search filters</h2><button class="icon" data-close aria-label="Close"><i data-i="close"></i></button></div>
+    <form id="choices">
+      <label>Speaker<select name="role"><option value="">Anyone</option><option value="user">You</option><option value="assistant">Assistant</option></select></label>
+      <label>Reply model<select name="model"></select></label>
+      <div class="pair"><label>From (UTC)<input name="after" type="date"></label><label>Through (UTC)<input name="before" type="date"></label></div>
+      <label class="check"><input type="checkbox" name="all_branches"> Include alternate branches</label>
+      <footer><button type="button" id="reset">Clear filters</button><button class="primary">Show results</button></footer>
+    </form>
+  </dialog>
+  <dialog id="importer">
+    <div class="modalhead"><h2>Import a backup</h2><button class="icon" data-close aria-label="Close"><i data-i="close"></i></button></div>
+    <form id="load">
+      <p>Choose the original ZIP or its extracted folder to include all conversation files and media. A single transcript works too.</p>
+      <div class="pair"><button class="glass" type="button" data-pick="file"><i data-i="file"></i>Choose file</button><button class="glass" type="button" data-pick="folder"><i data-i="folder"></i>Choose folder</button></div>
+      <label>Local path<input name="source" required placeholder="Paste the full path on this computer" autocomplete="off"></label>
+      <label>Archive name <span>(optional)</span><input name="label" maxlength="120" placeholder="December 2026"></label>
+      <small>Keep the original backup in place for attachment previews. Importing the same transcripts again reconnects the files.</small>
+      <footer><button class="primary">Import backup</button></footer>
+    </form>
+    <div id="progress" hidden><progress></progress><p role="status"></p><button class="glass" id="cancel">Cancel import</button></div>
+    <p class="error" id="loadError" role="alert"></p>
+  </dialog>
+  <dialog id="detail">
+    <div class="modalhead"><h2></h2><button class="icon" data-close aria-label="Close"><i data-i="close"></i></button></div>
+    <div class="content"></div>
+  </dialog>
+  <div id="toast" hidden role="status"></div>
+</body>
+</html>

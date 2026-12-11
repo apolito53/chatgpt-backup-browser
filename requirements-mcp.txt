@@ -1,0 +1,2 @@
+# Optional. The archive and browser themselves use Python's standard library.
+mcp==1.29.0

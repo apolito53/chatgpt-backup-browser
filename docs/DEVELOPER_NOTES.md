@@ -1,26 +1,29 @@
-# Developer Notes
+# Development
 
-This file is for project maintenance and contributor workflow notes, not normal end-user setup.
+Run commands from the repository root. Use Python 3.11 or later with SQLite FTS5. The UI needs no Node runtime, bundler or CDN.
 
-## Build Workflow
+```sh
+python -m archive --no-browser --port 0
+python -m unittest discover -v
+```
 
-- TypeScript source files live in `src/`.
-- The browser still loads plain `.js` files from the project root.
-- Run `powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1` to rebuild the generated browser-facing `.js` files.
-- The project vendors TypeScript under `tools\typescript` because `npm` is not assumed to exist in this environment.
+The core tests use temporary synthetic archives. The MCP round trip requires `python -m pip install -r requirements-mcp.txt`. For the end-to-end UI tests, install Playwright in your development environment and point `ARCHIVE_CHROMIUM` to a local Chromium executable. Tests for these optional dependencies skip when unavailable.
 
-## Documentation Hygiene
+```sh
+python -m pip install playwright
+ARCHIVE_CHROMIUM=/usr/bin/chromium python -m unittest discover -v
+```
 
-- When a commit changes visible behavior, setup, workflow, or UX, update the in-app changelog and README in the same slice of work if needed.
-- Keep feature and fix commits small enough that the matching documentation updates stay obvious.
+## Where changes belong
 
-## Ongoing Idea Capture
+- `archive/ingest.py` handles the manifest, streaming JSON, atomic snapshot replacement and lazy file access.
+- `archive/db.py` owns schema, indexes and search triggers. Use a separate connection per request. Group multi-query reads in one transaction.
+- `archive/reader.py` selects exact sources and computes reply paths through hidden nodes. The UI and MCP use these same functions.
+- `archive/bookmarks.py`, `archive/review.py` and `archive/packet.py` hold the local handoff, progress and evidence logic.
+- `archive/server.py` serves a fixed web directory on loopback. The UI uses same-origin POSTs with a per-process token. Keep archive text and filenames out of request URLs and treat them as untrusted input.
+- `archive/mcp_server.py` exposes local stdio tools. Only the checkpoint tool changes local state. The archive never receives graph credentials.
+- `web/` contains the browser source and local artwork. DM Sans and Fraunces are distributed with their OFL notices in `web/type/`.
 
-- When we brainstorm or agree on future features, follow-up ideas, or direction changes, add them to [TODO.md](./TODO.md) before they evaporate into chat history.
+Keep original backups, private indexes, quotes and screenshots of real data out of commits. The sample in `archive/sample.py` is fictional. Run the sample at desktop and mobile widths after navigation or CSS changes.
 
-## Useful Local Tools
-
-- `.\scripts\Analyze-Backup.ps1 summary "C:\Users\apoli\Desktop\ChatGPT Backup\conversations.json"`
-- `.\scripts\Analyze-Backup.ps1 find "C:\Users\apoli\Desktop\ChatGPT Backup\conversations.json" "file_id" -MaxMatches 10`
-- `.\scripts\Analyze-Backup.ps1 image-refs "C:\Users\apoli\Desktop\ChatGPT Backup\conversations.json" -MaxMatches 20`
-- `.\scripts\Analyze-Backup.ps1 extract-json "C:\Users\apoli\Desktop\ChatGPT Backup\chat.html"`
+Update the README and the About dialog with visible workflow changes. Keep proposed features in [TODO.md](TODO.md). The standalone PowerShell helper in `scripts/Analyze-Backup.ps1` remains available for legacy single-file inspection.

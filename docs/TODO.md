@@ -3,13 +3,11 @@
 This file tracks ideas, planned features, and bigger direction changes for the project so they do not vanish into chat history.
 Add new feature ideas, spitballed follow-ups, and agreed next steps here as they come up during development.
 
-## Near Term
+## Review workflow
 
-- Keep robust mode stable and fast on very large exports.
-- Add clearer UX around what `Lightweight` vs `Robust` can and cannot do.
-- Consider on-demand raw JSON loading in lightweight mode for a selected conversation.
-- Consider on-demand attachment/image loading in lightweight mode for a selected conversation or message.
-- Add more archive filters using metadata already present in the export.
+- Compare two snapshots at the same conversation and highlight changes to the selected branch.
+- Explore trusted remote access for hosted clients while keeping the private archive on its owner’s machine.
+- Offer preview thumbnails for very large images.
 
 ## Planned Features
 
@@ -27,10 +25,3 @@ Add new feature ideas, spitballed follow-ups, and agreed next steps here as they
 - Build memory/profile summaries from long-term usage patterns.
 - Create eval sets from conversations that best represent the model behavior worth preserving.
 - Add curation tools so the archive can be cleaned before using it as model-training material.
-
-## Longer-Term Direction
-
-- Decide whether the project stays browser-only or eventually grows a local companion app.
-- Explore stronger persistence options if browser storage limits start getting in the way.
-- Consider a more database-like local index if the history-manager direction becomes the main product.
-- Keep the project lightweight until the real long-term shape becomes obvious.

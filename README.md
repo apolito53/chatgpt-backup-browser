@@ -1,62 +1,54 @@
-# ChatGPT Backup Browser
+# Nova Archive
 
-ChatGPT Backup Browser is a small local tool for exploring a ChatGPT export without dumping a giant backup file into a normal browser tab and praying.
+Nova Archive is a local reader and MCP server for ChatGPT exports. Search the history, follow a different reply, bookmark an exchange, and cite the exact message in [Nova Memory](https://github.com/apolito53/nova-memory).
 
-It is meant to be simple to run, easy to browse, and useful for reading old conversations, inspecting metadata, and digging through attached images from a full backup folder.
+![The local reader with fictional conversations](docs/reader.png)
 
-## Highlights
+## Open the reader
 
-- Open either `chat.html`, `conversations.json`, or an entire backup folder
-- Choose between a clearly explained `Robust` or `Lightweight` digest method for folder imports
-- Browse conversations in a dedicated main browser view instead of a cramped sidebar list
-- Open individual chats in `conversation.html` for a cleaner full-page reading flow with browser back/forward history
-- Search, sort, and filter by role or model
-- Browse backup images and show matching images inline inside conversations
-- Keep the image preview panel in view while browsing long image lists
-- Switch between backups with clearer in-app confirmation wording when another archive is already open
-- Reopen recently cached backups from a small Recent archives list instead of re-digesting the same folder every time
-- Inspect raw conversation JSON on demand when something looks odd
-- Restore cached sessions without reparsing the whole archive every time
-- See which model produced assistant turns when the export includes that metadata, without internal tool chatter cluttering the reader
-- Check a small in-app changelog instead of wondering what changed this time
+Use **Python 3.11 or later** with SQLite FTS5. The reader uses only the Python standard library. It has no build step.
 
-## Getting Started
+- **Windows** — double-click `START_BROWSER.vbs` or run `py -3 -m archive` in this folder.
+- **Linux and macOS** — run `python3 -m archive` or `bash scripts/start.sh` in this folder.
 
-1. Double-click `START_BROWSER.vbs`.
-2. Pick **Load One File** if you only care about `chat.html` or `conversations.json`.
-3. Pick **Load Entire Backup Folder** if you want conversations and images together.
-4. Choose `Lightweight` or `Robust` mode for folder imports.
-5. Browse conversations, inspect images, and load raw JSON for specific conversations when needed.
+Keep the terminal open while reading. Stop the server with Ctrl+C. It binds only to 127.0.0.1, uses port 4173 by default and prints the URL it chose. If the port is occupied, it chooses a free one. Use `--port` to set a preferred port and `--no-browser` to skip launching the browser.
 
-The start script builds the current browser assets, launches a small local server, and opens the app for you.
-It verifies that the tab it opens belongs to ChatGPT Backup Browser, so another localhost project already running on a nearby port will not hijack startup.
+Choose **Explore a sample** on first launch for an isolated fictional archive. Sample bookmarks disappear when the server closes. Choose **Import** to open your own export. The native file and folder buttons use Tk. You can always paste an absolute local path.
 
-## Import Modes
+## Import a backup
 
-- `Load One File` is best when you only need the conversation archive.
-- `Load Entire Backup Folder` is best when you want images and file-backed attachments too.
-- `Lightweight` mode keeps parsing leaner for huge exports.
-- `Robust` mode keeps more metadata available and is the better default when your browser can handle it.
+Prefer the original ZIP (including ZIP64) or one extracted export folder. The importer reads the manifest, validates the listed transcript parts and byte counts, and processes one conversation at a time. Without a manifest, the importer accepts consecutive numbered parts beginning at 000, a legacy `conversations.json`, or the embedded transcript in an older `chat.html`. Opening one JSON file directly imports only that file. Modern `index.html` is a separate viewer.
 
-## Notes
+Keep the source folder or ZIP available for attachments. The index records the manifest and filename mappings needed for linked files, including opaque `.dat` members. It reads files on demand. Attachment counts include linked files on alternate branches and can include files listed in the manifest that are missing from a partial copy. The preview limit is 64 MiB per file. The importer limits one conversation to 64 Mi decoded characters and each metadata document to 32 MiB.
 
-- The app runs fully on your machine in the browser.
-- It does not need a backend or database server.
-- Single-file sessions can be restored from browser storage after refresh.
-- Folder sessions can restore cached metadata, but live image previews still require re-selecting the original folder because browsers do not persist those file handles for ordinary pages.
-- The viewer reads the selected conversation branch from the export, which is usually the branch you actually care about.
+To index multiple exports without opening a browser, run from the project root.
 
-## Project Roadmap
+```sh
+python3 -m archive --import "/path/to/older-export" --import "/path/to/recent-export.zip" --index-only
+```
 
-Planned features and longer-term ideas live in [docs/TODO.md](./docs/TODO.md).
+The index uses the SHA-256 digest of the ordered, length-prefixed transcript bytes as the snapshot ID. A later export can change the active branch without invalidating an older citation. Reimporting identical transcripts reconnects files while preserving bookmarks and review progress. Imports commit atomically. A failure or cancellation keeps the previous snapshot available.
 
-## For Contributors
+## Find a moment
 
-Contributor workflow notes live in [docs/DEVELOPER_NOTES.md](./docs/DEVELOPER_NOTES.md).
+- Press **/** to search. Use quotation marks for a phrase. Choose **Messages** above the list for individual hits, or **Chats** for conversations matching a title or message.
+- Narrow by speaker, reply model or inclusive UTC dates. Choose **Include alternate branches** to search edited or regenerated exchanges. The reader displays local dates and times.
+- Use the branch menu to read a different ending. Explicit links stay attached to their source even when the search results change.
+- Use the bookmark icon to leave a note for later review. The quotation icon copies a source, opens local link options or exports an exchange for a chat. The code icon downloads one raw conversation, including metadata omitted from normal reading.
+- Paste a citation into **Memory** to resolve it across imported snapshots. The source identifies the original speaker, message ID when present, and a `nova-archive://` URI containing the snapshot, conversation and node. This URI works in Nova Archive even if the local port changes.
 
-There is also a PowerShell helper for inspecting large exports if you are working on parser or archive tooling changes:
+## Review with Nova Memory
 
-- `.\scripts\Analyze-Backup.ps1 summary "C:\Users\apoli\Desktop\ChatGPT Backup\conversations.json"`
-- `.\scripts\Analyze-Backup.ps1 find "C:\Users\apoli\Desktop\ChatGPT Backup\conversations.json" "file_id" -MaxMatches 10`
-- `.\scripts\Analyze-Backup.ps1 image-refs "C:\Users\apoli\Desktop\ChatGPT Backup\conversations.json" -MaxMatches 20`
-- `.\scripts\Analyze-Backup.ps1 extract-json "C:\Users\apoli\Desktop\ChatGPT Backup\chat.html"`
+[Connect the nine MCP tools](docs/MCP.md) to a local client. Start with `archive_snapshots`, then `archive_search` or `list_bookmarks`. Follow the right branch with `archive_thread`, verify the evidence, and use `archive_propose` to draft a sourced memory and optional graph relationship. A client connected to both servers can recall the existing graph keys and save the reviewed record through Nova Memory.
+
+For a full pass, `archive_review` and `archive_checkpoint` track progress separately for each branch and snapshot. The Memory tab shows completed and deferred branches. Opening a message advances nothing.
+
+Hosted chats cannot reach the local stdio process on their own. For a single moment, choose **Export for chat** in the citation menu. Check the private JSON and attach it to a chat with Nova Memory connected. It carries the chosen turn and up to four neighbors with citations.
+
+## Local storage
+
+The default index is `~/.nova-archive/atlas.sqlite3`. Set `NOVA_ARCHIVE_DB` to an absolute path to change it for both processes. SQLite stores unencrypted transcripts, raw conversation records, the search index, local source paths, bookmarks and review checkpoints. Leave room for the index and temporary transaction files. To back up the database, stop the browser server and MCP first, then copy the entire private database directory. The original exports remain necessary for media.
+
+The reader makes no external requests. A connected client may send tool results to a model. Graph writes occur through Nova Memory. This repository contains a local application and should not be deployed as a public website.
+
+See [development notes](docs/DEVELOPER_NOTES.md) for tests and [the backlog](docs/TODO.md) for potential follow-ups.

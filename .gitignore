@@ -1,2 +1,12 @@
 .tsbuild/
 tools/node-runtime/
+
+__pycache__/
+.venv/
+*.sqlite*
+*.db*
+*.zip
+conversations*.json
+export_manifest.json
+*.dat
+.env
